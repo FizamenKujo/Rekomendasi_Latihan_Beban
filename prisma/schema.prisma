@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL") // Defaults to file:./dev.db
+}
+
+model Equipment {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  exercises Exercise[]
+}
+
+model BodyCategory {
+  id        Int           @id @default(autoincrement())
+  name      String        @unique
+  groups    MuscleGroup[]
+}
+
+model MuscleGroup {
+  id         Int              @id @default(autoincrement())
+  name       String           @unique
+  categoryId Int
+  category   BodyCategory     @relation(fields: [categoryId], references: [id])
+  muscles    SpecificMuscle[]
+}
+
+model SpecificMuscle {
+  id         Int            @id @default(autoincrement())
+  name       String         @unique
+  groupId    Int
+  group      MuscleGroup    @relation(fields: [groupId], references: [id])
+  exercises  Exercise[]
+}
+
+model WorkoutDay {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  exercises Exercise[]
+}
+
+model Exercise {
+  id               Int            @id @default(autoincrement())
+  name             String         @unique
+  
+  equipmentId      Int
+  equipment        Equipment      @relation(fields: [equipmentId], references: [id])
+  
+  specificMuscleId Int
+  specificMuscle   SpecificMuscle @relation(fields: [specificMuscleId], references: [id])
+  
+  workoutDayId     Int
+  workoutDay       WorkoutDay     @relation(fields: [workoutDayId], references: [id])
+}
